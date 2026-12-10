@@ -1,0 +1,171 @@
+<!DOCTYPE html>  <html lang="en">  
+<head>  
+    <meta charset="UTF-8">  
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">  
+    <title>🔥 Instagram Dumper & Wiper</title>  
+    <style>  
+        body {  
+            font-family: 'Arial', sans-serif;  
+            background-color: #121212;  
+            color: #fff;  
+            margin: 0;  
+            padding: 0;  
+            display: flex;  
+            justify-content: center;  
+            align-items: center;  
+            height: 100vh;  
+            background-image: linear-gradient(135deg, #1e1e1e 0%, #000 100%);  
+        }  
+        .container {  
+            background-color: #1e1e1e;  
+            border-radius: 10px;  
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);  
+            padding: 30px;  
+            width: 90%;  
+            max-width: 500px;  
+            text-align: center;  
+        }  
+        h1 {  
+            color: #ff4757;  
+            margin-bottom: 20px;  
+        }  
+        input, button {  
+            width: 100%;  
+            padding: 10px;  
+            margin: 10px 0;  
+            border: none;  
+            border-radius: 5px;  
+            font-size: 16px;  
+        }  
+        button {  
+            background-color: #ff4757;  
+            color: white;  
+            cursor: pointer;  
+            transition: background-color 0.3s;  
+        }  
+        button:hover {  
+            background-color: #ff1e37;  
+        }  
+        #result {  
+            margin-top: 20px;  
+            padding: 10px;  
+            border-radius: 5px;  
+            background-color: #2a2a2a;  
+            text-align: left;  
+        }  
+        .password-list {  
+            margin-top: 15px;  
+        }  
+        .password-list textarea {  
+            height: 100px;  
+        }  
+    </style>  
+</head>  
+<body>  
+    <div class="container">  
+        <h1>🔥 Instagram Dumper & Wiper</h1>  <div>  
+        <h3>🔍 Extract Data</h3>  
+        <input type="text" id="username" placeholder="Enter Instagram Username" />  
+        <button onclick="extractData()">Extract Data</button>  
+        <div id="result"></div>  
+    </div>  
+
+    <div>  
+        <h3>🗑️ Wipe Account</h3>  
+        <input type="text" id="wipeUsername" placeholder="Username" />  
+        <input type="password" id="wipePassword" placeholder="Password" />  
+        <button onclick="wipeAccount()">Wipe Account</button>  
+    </div>  
+
+    <div>  
+        <h3>💥 Brute-Force Attack</h3>  
+        <input type="text" id="bruteUsername" placeholder="Username" />  
+        <textarea id="passwordList" class="password-list" placeholder="Passwords (one per line)"></textarea>  
+        <button onclick="bruteForce()">Start Brute-Force</button>  
+    </div>  
+</div>  
+
+<script>  
+    async function extractData() {  
+        const username = document.getElementById("username").value;  
+        const resultDiv = document.getElementById("result");  
+
+        if (!username) {  
+            resultDiv.innerHTML = "<p style='color: red;'>❌ Username required!</p>";  
+            return;  
+        }  
+
+        try {  
+            const response = await fetch("/extract", {  
+                method: "POST",  
+                headers: { "Content-Type": "application/json" },  
+                body: JSON.stringify({ username })  
+            });  
+            const data = await response.json();  
+
+            if (data.error) {  
+                resultDiv.innerHTML = `<p style='color: red;'>❌ ${data.error}</p>`;  
+            } else {  
+                let html = "<h4>📌 Extracted Data:</h4><pre>";  
+                for (const [key, value] of Object.entries(data)) {  
+                    html += `${key}: ${value}\n`;  
+                }  
+                html += "</pre>";  
+                resultDiv.innerHTML = html;  
+            }  
+        } catch (error) {  
+            resultDiv.innerHTML = `<p style='color: red;'>❌ Error: ${error.message}</p>`;  
+        }  
+    }  
+
+    async function wipeAccount() {  
+        const username = document.getElementById("wipeUsername").value;  
+        const password = document.getElementById("wipePassword").value;  
+        const resultDiv = document.getElementById("result");  
+
+        if (!username || !password) {  
+            resultDiv.innerHTML = "<p style='color: red;'>❌ Username and password required!</p>";  
+            return;  
+        }  
+
+        try {  
+            const response = await fetch("/wipe", {  
+                method: "POST",  
+                headers: { "Content-Type": "application/json" },  
+                body: JSON.stringify({ username, password })  
+            });  
+            const data = await response.json();  
+
+            resultDiv.innerHTML = `<p style='color: ${data.success ? "green" : "red"};'>${data.message}</p>`;  
+        } catch (error) {  
+            resultDiv.innerHTML = `<p style='color: red;'>❌ Error: ${error.message}</p>`;  
+        }  
+    }  
+
+    async function bruteForce() {  
+        const username = document.getElementById("bruteUsername").value;  
+        const passwords = document.getElementById("passwordList").value.split("\n").filter(p => p.trim() !== "");  
+        const resultDiv = document.getElementById("result");  
+
+        if (!username || passwords.length === 0) {  
+            resultDiv.innerHTML = "<p style='color: red;'>❌ Username and passwords required!</p>";  
+            return;  
+        }  
+
+        try {  
+            const response = await fetch("/brute-force", {  
+                method: "POST",  
+                headers: { "Content-Type": "application/json" },  
+                body: JSON.stringify({ username, passwords })  
+            });  
+            const data = await response.json();  
+
+            resultDiv.innerHTML = `<p style='color: ${data.success ? "green" : "red"};'>${data.message}</p>`;  
+        } catch (error) {  
+            resultDiv.innerHTML = `<p style='color: red;'>❌ Error: ${error.message}</p>`;  
+        }  
+    }  
+</script>
+
+</body>  
+</html>
